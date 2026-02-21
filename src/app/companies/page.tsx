@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { mockCompanies, mockStudent } from '@/lib/mock-data';
 import { checkEligibility } from '@/lib/eligibility';
-import { Building2, Search, CheckCircle2, XCircle, Info, Filter } from "lucide-react";
+import { Building2, Search, CheckCircle2, XCircle, Info, Filter, GraduationCap } from "lucide-react";
 import { SkillGapModal } from '@/components/company/SkillGapModal';
 
 export default function CompaniesPage() {
@@ -70,6 +70,12 @@ export default function CompaniesPage() {
                     </div>
                     <div className="text-muted-foreground flex items-center gap-1.5">
                       <XCircle className="h-3.5 w-3.5" /> Max Backlogs: {company.maxBacklogs}
+                    </div>
+                    <div className="text-muted-foreground flex items-center gap-1.5">
+                      <GraduationCap className="h-3.5 w-3.5" /> 10th: {company.min10thPercentage}%+
+                    </div>
+                    <div className="text-muted-foreground flex items-center gap-1.5">
+                      <GraduationCap className="h-3.5 w-3.5" /> 12th: {company.min12thPercentage}%+
                     </div>
                     <div className="col-span-2 text-muted-foreground flex items-start gap-1.5">
                       <Filter className="h-3.5 w-3.5 mt-1 shrink-0" /> 

@@ -7,21 +7,74 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Pencil, Trash2, Users, Building2, LayoutPanelLeft, FileText } from "lucide-react";
-import { mockCompanies, mockStudent } from '@/lib/mock-data';
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Trash2, Users, Building2, FileText, Check } from "lucide-react";
+import { mockCompanies, branchesList } from '@/lib/mock-data';
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function AdminPage() {
   const { toast } = useToast();
   const [companies, setCompanies] = useState(mockCompanies);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   
+  const [newCompany, setNewCompany] = useState({
+    companyName: '',
+    minCGPA: 7.0,
+    min10thPercentage: 60,
+    min12thPercentage: 60,
+    maxGapYears: 1,
+    maxBacklogs: 0,
+    allowedBranches: [] as string[],
+    requiredSkills: '',
+    description: '',
+    salaryPackage: ''
+  });
+
   const handleDelete = (id: string) => {
     setCompanies(companies.filter(c => c.id !== id));
     toast({
       title: "Company Removed",
       description: "The company profile has been deleted successfully.",
     });
+  };
+
+  const handleAddCompany = () => {
+    const companyToAdd = {
+      ...newCompany,
+      id: Math.random().toString(36).substr(2, 9),
+      requiredSkills: newCompany.requiredSkills.split(',').map(s => s.trim())
+    };
+    setCompanies([...companies, companyToAdd as any]);
+    setIsAddModalOpen(false);
+    setNewCompany({
+      companyName: '',
+      minCGPA: 7.0,
+      min10thPercentage: 60,
+      min12thPercentage: 60,
+      maxGapYears: 1,
+      maxBacklogs: 0,
+      allowedBranches: [],
+      requiredSkills: '',
+      description: '',
+      salaryPackage: ''
+    });
+    toast({
+      title: "Company Added",
+      description: `${newCompany.companyName} has been added to the placement list.`,
+    });
+  };
+
+  const toggleBranch = (branch: string) => {
+    setNewCompany(prev => ({
+      ...prev,
+      allowedBranches: prev.allowedBranches.includes(branch)
+        ? prev.allowedBranches.filter(b => b !== branch)
+        : [...prev.allowedBranches, branch]
+    }));
   };
 
   return (
@@ -34,10 +87,78 @@ export default function AdminPage() {
             <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
             <p className="text-muted-foreground">Manage recruitment cycles and analyze placement data.</p>
           </div>
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add New Company
-          </Button>
+          
+          <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2">
+                <Plus className="h-4 w-4" />
+                Add New Company
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+              <DialogHeader>
+                <DialogTitle>Register New Company</DialogTitle>
+                <DialogDescription>Set eligibility criteria and requirements for this placement drive.</DialogDescription>
+              </DialogHeader>
+              
+              <ScrollArea className="flex-1 pr-4">
+                <div className="grid grid-cols-2 gap-4 py-4">
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="compName">Company Name</Label>
+                    <Input id="compName" placeholder="e.g. Google" value={newCompany.companyName} onChange={e => setNewCompany({...newCompany, companyName: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cgpa">Min CGPA</Label>
+                    <Input id="cgpa" type="number" step="0.1" value={newCompany.minCGPA} onChange={e => setNewCompany({...newCompany, minCGPA: parseFloat(e.target.value)})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="backlogs">Max Backlogs</Label>
+                    <Input id="backlogs" type="number" value={newCompany.maxBacklogs} onChange={e => setNewCompany({...newCompany, maxBacklogs: parseInt(e.target.value)})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="10th">Min 10th %</Label>
+                    <Input id="10th" type="number" value={newCompany.min10thPercentage} onChange={e => setNewCompany({...newCompany, min10thPercentage: parseInt(e.target.value)})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="12th">Min 12th %</Label>
+                    <Input id="12th" type="number" value={newCompany.min12thPercentage} onChange={e => setNewCompany({...newCompany, min12thPercentage: parseInt(e.target.value)})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="gap">Max Gap Years</Label>
+                    <Input id="gap" type="number" value={newCompany.maxGapYears} onChange={e => setNewCompany({...newCompany, maxGapYears: parseInt(e.target.value)})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="salary">Salary Package (CTC)</Label>
+                    <Input id="salary" placeholder="e.g. 10 LPA" value={newCompany.salaryPackage} onChange={e => setNewCompany({...newCompany, salaryPackage: e.target.value})} />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label>Allowed Branches</Label>
+                    <div className="grid grid-cols-2 gap-2 p-3 border rounded-md">
+                      {branchesList.map(branch => (
+                        <div key={branch} className="flex items-center space-x-2">
+                          <Checkbox id={branch} checked={newCompany.allowedBranches.includes(branch)} onCheckedChange={() => toggleBranch(branch)} />
+                          <label htmlFor={branch} className="text-sm cursor-pointer">{branch}</label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="skills">Required Skills (Comma separated)</Label>
+                    <Input id="skills" placeholder="React, Node.js, SQL" value={newCompany.requiredSkills} onChange={e => setNewCompany({...newCompany, requiredSkills: e.target.value})} />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="desc">Description</Label>
+                    <Input id="desc" placeholder="Brief company profile" value={newCompany.description} onChange={e => setNewCompany({...newCompany, description: e.target.value})} />
+                  </div>
+                </div>
+              </ScrollArea>
+              
+              <DialogFooter className="pt-4 border-t">
+                <Button variant="outline" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
+                <Button onClick={handleAddCompany}>Save Company Profile</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Stats Summary */}
@@ -79,10 +200,10 @@ export default function AdminPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Company Name</TableHead>
-                    <TableHead>Min CGPA</TableHead>
-                    <TableHead>Allowed Branches</TableHead>
-                    <TableHead>Max Backlogs</TableHead>
+                    <TableHead>Company</TableHead>
+                    <TableHead>Criteria (CGPA/10th/12th)</TableHead>
+                    <TableHead>Branches</TableHead>
+                    <TableHead>Package</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -90,7 +211,13 @@ export default function AdminPage() {
                   {companies.map((company) => (
                     <TableRow key={company.id}>
                       <TableCell className="font-bold">{company.companyName}</TableCell>
-                      <TableCell>{company.minCGPA}</TableCell>
+                      <TableCell>
+                        <div className="text-xs space-y-1">
+                          <p>CGPA: {company.minCGPA}</p>
+                          <p>10th: {company.min10thPercentage}%</p>
+                          <p>12th: {company.min12thPercentage}%</p>
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {company.allowedBranches.slice(0, 1).map(b => (
@@ -99,7 +226,7 @@ export default function AdminPage() {
                           {company.allowedBranches.length > 1 && <span className="text-[10px] text-muted-foreground">+{company.allowedBranches.length - 1}</span>}
                         </div>
                       </TableCell>
-                      <TableCell>{company.maxBacklogs}</TableCell>
+                      <TableCell className="font-medium text-accent">{company.salaryPackage || 'N/A'}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
                           <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -122,7 +249,6 @@ export default function AdminPage() {
             </CardContent>
           </Card>
 
-          {/* Activity/Sidebar */}
           <div className="space-y-6">
             <Card>
               <CardHeader>
@@ -142,22 +268,6 @@ export default function AdminPage() {
                 ))}
                 <Button variant="outline" className="w-full mt-4" size="sm">
                   View All Students
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-accent text-white">
-              <CardHeader>
-                <CardTitle className="text-lg font-headline">Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button variant="secondary" className="w-full justify-start gap-2 h-10">
-                  <FileText className="h-4 w-4" />
-                  Generate Reports
-                </Button>
-                <Button variant="secondary" className="w-full justify-start gap-2 h-10">
-                  <Users className="h-4 w-4" />
-                  Export Student Data
                 </Button>
               </CardContent>
             </Card>

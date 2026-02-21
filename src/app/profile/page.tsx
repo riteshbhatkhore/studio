@@ -111,6 +111,33 @@ export default function ProfilePage() {
                     onChange={(e) => setStudent({...student, backlogs: parseInt(e.target.value) || 0})}
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="10th">10th Percentage</Label>
+                  <Input 
+                    id="10th" 
+                    type="number" 
+                    value={student.tenthPercentage} 
+                    onChange={(e) => setStudent({...student, tenthPercentage: parseInt(e.target.value) || 0})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="12th">12th Percentage</Label>
+                  <Input 
+                    id="12th" 
+                    type="number" 
+                    value={student.twelfthPercentage} 
+                    onChange={(e) => setStudent({...student, twelfthPercentage: parseInt(e.target.value) || 0})}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="gaps">Gap Years</Label>
+                  <Input 
+                    id="gaps" 
+                    type="number" 
+                    value={student.gapYears} 
+                    onChange={(e) => setStudent({...student, gapYears: parseInt(e.target.value) || 0})}
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>

@@ -20,8 +20,20 @@ export function checkEligibility(student: Student, company: Company): Eligibilit
     reasons.push(`Branch '${student.branch}' is not in the allowed list for this company.`);
   }
 
-  // Skills are usually not "hard" constraints in many eligibility engines unless specified,
-  // but we provide them for recommendation logic.
-  
+  if (student.tenthPercentage < (company.min10thPercentage || 0)) {
+    isEligible = false;
+    reasons.push(`Minimum 10th percentage required is ${company.min10thPercentage}%, but yours is ${student.tenthPercentage}%.`);
+  }
+
+  if (student.twelfthPercentage < (company.min12thPercentage || 0)) {
+    isEligible = false;
+    reasons.push(`Minimum 12th percentage required is ${company.min12thPercentage}%, but yours is ${student.twelfthPercentage}%.`);
+  }
+
+  if (student.gapYears > (company.maxGapYears ?? 10)) {
+    isEligible = false;
+    reasons.push(`Maximum gap years allowed is ${company.maxGapYears}, but you have ${student.gapYears}.`);
+  }
+
   return { isEligible, reasons };
 }
