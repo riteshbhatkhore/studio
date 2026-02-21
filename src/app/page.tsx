@@ -56,14 +56,20 @@ export default function LandingPage() {
             </div>
             <div className="relative">
               <div className="absolute -inset-4 bg-primary/10 rounded-3xl blur-2xl transform rotate-3"></div>
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border aspect-video">
-                <Image 
-                  src={heroImg?.imageUrl || ''} 
-                  alt={heroImg?.description || 'SkillUp Placements'} 
-                  fill
-                  className="object-cover"
-                  data-ai-hint={heroImg?.imageHint}
-                />
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border aspect-video bg-secondary/20">
+                {heroImg?.imageUrl ? (
+                  <Image 
+                    src={heroImg.imageUrl} 
+                    alt={heroImg.description || 'SkillUp Placements'} 
+                    fill
+                    className="object-cover"
+                    data-ai-hint={heroImg.imageHint}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <GraduationCap className="h-12 w-12 text-muted-foreground/20" />
+                  </div>
+                )}
               </div>
             </div>
           </div>
