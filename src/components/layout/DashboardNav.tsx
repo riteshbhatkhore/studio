@@ -2,20 +2,30 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, LayoutDashboard, User, Building2, LogOut } from "lucide-react";
+import { GraduationCap, LayoutDashboard, User, Building2, LogOut, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-export function DashboardNav() {
+interface DashboardNavProps {
+  role?: 'student' | 'company';
+}
+
+export function DashboardNav({ role = 'student' }: DashboardNavProps) {
   const pathname = usePathname();
 
-  const links = [
+  const studentLinks = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'My Profile', href: '/profile', icon: User },
     { name: 'Companies', href: '/companies', icon: Building2 },
-    // Simplified Admin link for demo purposes
-    { name: 'Admin Console', href: '/admin', icon: GraduationCap },
   ];
+
+  const companyLinks = [
+    { name: 'Overview', href: '/company/dashboard', icon: LayoutDashboard },
+    { name: 'Applicants', href: '/company/applicants', icon: Users },
+    { name: 'Criteria', href: '/company/criteria', icon: Settings },
+  ];
+
+  const links = role === 'company' ? companyLinks : studentLinks;
 
   return (
     <nav className="border-b bg-white sticky top-0 z-50">
@@ -48,12 +58,17 @@ export function DashboardNav() {
           </div>
         </div>
         
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/">
-            <LogOut className="h-4 w-4 mr-2" />
-            Logout
-          </Link>
-        </Button>
+        <div className="flex items-center gap-4">
+          <Badge variant="secondary" className="hidden sm:inline-flex capitalize">
+            {role}
+          </Badge>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/">
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Link>
+          </Button>
+        </div>
       </div>
     </nav>
   );

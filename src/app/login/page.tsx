@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraduationCap, ArrowLeft } from "lucide-react";
+import { GraduationCap, ArrowLeft, Building2, User } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from 'next/link';
 
 function LoginForm() {
@@ -14,16 +15,20 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [role, setRole] = useState<'student' | 'company'>('student');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    
     // Simulate auth delay
     setTimeout(() => {
-      // For this demo, we'll just redirect to dashboard
-      // In a real app, you'd store JWT here
-      router.push('/dashboard');
+      if (role === 'student') {
+        router.push('/dashboard');
+      } else {
+        router.push('/company/dashboard');
+      }
     }, 1000);
   };
 
@@ -45,24 +50,38 @@ function LoginForm() {
 
         <Card className="border-none shadow-xl">
           <CardHeader>
-            <CardTitle className="text-2xl font-headline">{mode === 'login' ? 'Welcome Back' : 'Create Account'}</CardTitle>
+            <div className="flex justify-between items-center mb-4">
+              <Tabs value={role} onValueChange={(v) => setRole(v as any)} className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="student" className="gap-2">
+                    <User className="h-4 w-4" /> Student
+                  </TabsTrigger>
+                  <TabsTrigger value="company" className="gap-2">
+                    <Building2 className="h-4 w-4" /> Company
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            <CardTitle className="text-2xl font-headline">
+              {mode === 'login' ? `${role === 'student' ? 'Student' : 'Company'} Login` : `Register as ${role === 'student' ? 'Student' : 'Company'}`}
+            </CardTitle>
             <CardDescription>
               {mode === 'login' 
-                ? 'Enter your credentials to access your placement dashboard' 
-                : 'Fill in your details to start your career journey'}
+                ? `Access your ${role} dashboard and manage your placement process` 
+                : `Join the Eligix platform to start your ${role === 'student' ? 'career' : 'recruitment'} journey`}
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
               {mode === 'signup' && (
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" placeholder="John Doe" required />
+                  <Label htmlFor="name">{role === 'student' ? 'Full Name' : 'Company Name'}</Label>
+                  <Input id="name" placeholder={role === 'student' ? 'John Doe' : 'Acme Corp'} required />
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="email">University Email</Label>
-                <Input id="email" type="email" placeholder="john@university.edu" required />
+                <Label htmlFor="email">{role === 'student' ? 'University Email' : 'Business Email'}</Label>
+                <Input id="email" type="email" placeholder={role === 'student' ? 'john@university.edu' : 'hiring@company.com'} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
