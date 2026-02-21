@@ -4,46 +4,31 @@ Eligix is an intelligent placement bridge connecting students with dream compani
 
 ## 🚀 Local Hosting Roadmap
 
-Follow these steps to get Eligix running on your local machine:
-
 ### 1. Prerequisites
-- **Node.js**: Ensure you have Node.js (version 18.0 or later) installed. [Download here](https://nodejs.org/).
-- **Terminal**: Use a terminal like Command Prompt, PowerShell, or Terminal (macOS/Linux).
+- **Node.js**: Ensure version 18+ is installed. [Download](https://nodejs.org/).
+- **Terminal**: VS Code Terminal, CMD, or PowerShell.
 
 ### 2. Setup Project
-- **Clone/Download**: Download the source code to a folder on your computer.
-- **Install Dependencies**: Open your terminal in the project folder and run:
+- **Open Project**: Open this folder in VS Code.
+- **Install Dependencies**:
   ```bash
   npm install
   ```
 
-### 3. Environment Variables
-- Create a `.env` file in the root directory (if it doesn't exist).
-- Add your Google API Key for GenAI features:
-  ```env
-  GOOGLE_GENAI_API_KEY=your_api_key_here
-  ```
-
-### 4. Launch Development Server
-- Start the app by running:
+### 3. Launch Development Server
+- Run the app locally:
   ```bash
   npm run dev
   ```
-- The application will be available at: [http://localhost:9002](http://localhost:9002)
+- Open [http://localhost:9002](http://localhost:9002) in your browser.
 
-### 5. AI Development (Optional)
-- To run Genkit for AI debugging, use:
-  ```bash
-  npm run genkit:dev
-  ```
-
-## 📂 Project Structure
-- `src/app`: Main pages (Landing, Login, Dashboards).
-- `src/components`: UI elements and layouts.
-- `src/ai`: Genkit flows for skill recommendations.
-- `src/lib`: Core logic and eligibility engine.
+## 🐙 Push to GitHub
+1.  **Initialize**: `git init`
+2.  **Add Files**: `git add .`
+3.  **Commit**: `git commit -m "Initial Eligix commit"`
+4.  **Connect**: `git remote add origin YOUR_GITHUB_REPO_URL`
+5.  **Push**: `git push -u origin main`
 
 ## 🛠️ Tech Stack
-- **Frontend**: Next.js 15, React 19, Tailwind CSS.
-- **UI Components**: ShadCN UI + Lucide Icons.
-- **Backend/AI**: Genkit (Google Gemini), Firebase.
+- **Frontend**: Next.js 15, Tailwind CSS, ShadCN UI.
+- **Backend/AI**: Firebase, Genkit (Google Gemini).

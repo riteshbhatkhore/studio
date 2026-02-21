@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Eligix | Career & Skill Recommendation',
-  description: 'AI-powered placement eligibility and skill recommendation platform for students.',
+  title: 'Eligix | AI-Powered Placement Portal',
+  description: 'Smart bridge connecting students with dream companies through AI eligibility matching.',
 };
 
 export default function RootLayout({

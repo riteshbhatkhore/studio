@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -21,7 +20,6 @@ export default function DashboardPage() {
       <DashboardNav role="student" />
       
       <main className="container mx-auto px-4 py-8 space-y-8">
-        {/* Welcome Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold font-headline tracking-tight">Student Dashboard</h1>
@@ -39,7 +37,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quick Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: "Current CGPA", val: student.cgpa, icon: TrendingUp, color: "text-blue-600", bg: "bg-blue-100" },
@@ -64,7 +61,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content - Eligible Companies List */}
           <div className="lg:col-span-2 space-y-6">
             <Card className="border-none shadow-sm overflow-hidden">
               <CardHeader className="bg-white border-b flex flex-row items-center justify-between py-6">
@@ -118,7 +114,6 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          {/* Sidebar - Profile Summary */}
           <div className="space-y-6">
             <Card className="border-none shadow-sm">
               <CardHeader>
@@ -143,23 +138,6 @@ export default function DashboardPage() {
                     <Badge variant="outline" className="border-accent text-accent">Active Candidate</Badge>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-primary text-primary-foreground border-none shadow-xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform">
-                <TrendingUp size={120} />
-              </div>
-              <CardHeader>
-                <CardTitle className="font-headline text-xl">Skill Gap Analysis</CardTitle>
-                <CardDescription className="text-primary-foreground/80">
-                  Let AI analyze your profile against target companies to see what's missing.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button variant="secondary" className="w-full font-bold h-11" asChild>
-                  <Link href="/companies">Get AI Insights</Link>
-                </Button>
               </CardContent>
             </Card>
           </div>
