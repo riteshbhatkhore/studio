@@ -6,6 +6,7 @@ import { DashboardNav } from '@/components/layout/DashboardNav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { mockStudent, mockCompanies } from '@/lib/mock-data';
 import { checkEligibility } from '@/lib/eligibility';
 import { Building2, CheckCircle2, XCircle, TrendingUp, BookOpen, Briefcase } from "lucide-react";
