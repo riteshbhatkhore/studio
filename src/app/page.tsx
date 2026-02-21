@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { GraduationCap, Rocket, CheckCircle2, ArrowRight } from "lucide-react";
+import { GraduationCap, Rocket, ArrowRight } from "lucide-react";
 
 export default function LandingPage() {
   return (
