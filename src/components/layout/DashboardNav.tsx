@@ -59,10 +59,8 @@ export function DashboardNav({ role = 'student' }: DashboardNavProps) {
           <Badge variant="outline" className="capitalize px-3 py-1 bg-secondary/50 font-medium">
             {role} Portal
           </Badge>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive transition-colors" asChild title="Logout">
-            <Link href="/">
-              <LogOut className="h-5 w-5" />
-            </Link>
+          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" asChild title="Logout">
+            <Link href="/"><LogOut className="h-5 w-5" /></Link>
           </Button>
         </div>
       </div>

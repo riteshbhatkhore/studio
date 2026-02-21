@@ -13,92 +13,57 @@ import Link from 'next/link';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
-  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [role, setRole] = useState<'student' | 'company'>('student');
+  const initialRole = (searchParams.get('role') as 'student' | 'company') || 'student';
+  const [role, setRole] = useState<'student' | 'company'>(initialRole);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
-    // Simulate auth delay
     setTimeout(() => {
-      if (role === 'student') {
-        router.push('/dashboard');
-      } else {
-        router.push('/company/dashboard');
-      }
-    }, 1000);
+      router.push(role === 'student' ? '/dashboard' : '/company/dashboard');
+    }, 800);
   };
 
   return (
     <div className="min-h-screen bg-secondary/30 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
-        <Link href="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Home
+      <div className="w-full max-w-md space-y-6">
+        <Link href="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
         </Link>
         
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="bg-primary p-3 rounded-2xl shadow-lg mb-4">
-            <GraduationCap className="text-white h-8 w-8" />
-          </div>
-          <h1 className="text-3xl font-bold font-headline">Eligix</h1>
-          <p className="text-muted-foreground">Secure your future with the right path</p>
-        </div>
-
         <Card className="border-none shadow-xl">
-          <CardHeader>
-            <div className="flex justify-between items-center mb-4">
-              <Tabs value={role} onValueChange={(v) => setRole(v as any)} className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="student" className="gap-2">
-                    <User className="h-4 w-4" /> Student
-                  </TabsTrigger>
-                  <TabsTrigger value="company" className="gap-2">
-                    <Building2 className="h-4 w-4" /> Company
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="bg-primary p-3 rounded-2xl shadow-lg">
+                <GraduationCap className="text-white h-8 w-8" />
+              </div>
             </div>
-            <CardTitle className="text-2xl font-headline">
-              {mode === 'login' ? `${role === 'student' ? 'Student' : 'Company'} Login` : `Register as ${role === 'student' ? 'Student' : 'Company'}`}
-            </CardTitle>
-            <CardDescription>
-              {mode === 'login' 
-                ? `Access your ${role} dashboard and manage your placement process` 
-                : `Join the Eligix platform to start your ${role === 'student' ? 'career' : 'recruitment'} journey`}
-            </CardDescription>
+            <CardTitle className="text-2xl font-bold font-headline">Welcome to Eligix</CardTitle>
+            <CardDescription>Select your role to continue</CardDescription>
           </CardHeader>
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {mode === 'signup' && (
+            <CardContent className="space-y-6">
+              <Tabs value={role} onValueChange={(v) => setRole(v as any)}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="student" className="gap-2"><User className="h-4 w-4" /> Student</TabsTrigger>
+                  <TabsTrigger value="company" className="gap-2"><Building2 className="h-4 w-4" /> Company</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">{role === 'student' ? 'Full Name' : 'Company Name'}</Label>
-                  <Input id="name" placeholder={role === 'student' ? 'John Doe' : 'Acme Corp'} required />
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input id="email" type="email" placeholder="name@example.com" required />
                 </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email">{role === 'student' ? 'University Email' : 'Business Email'}</Label>
-                <Input id="email" type="email" placeholder={role === 'student' ? 'john@university.edu' : 'hiring@company.com'} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type="password" required />
+                </div>
               </div>
             </CardContent>
-            <CardFooter className="flex flex-col space-y-4">
-              <Button className="w-full h-11 text-base" type="submit" disabled={loading}>
-                {loading ? 'Authenticating...' : (mode === 'login' ? 'Sign In' : 'Sign Up')}
-              </Button>
-              <Button 
-                variant="ghost" 
-                className="w-full" 
-                type="button"
-                onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
-              >
-                {mode === 'login' ? "Don't have an account? Sign Up" : "Already have an account? Log In"}
+            <CardFooter>
+              <Button className="w-full h-11" type="submit" disabled={loading}>
+                {loading ? 'Entering Portal...' : `Sign In as ${role}`}
               </Button>
             </CardFooter>
           </form>

@@ -26,6 +26,19 @@ export const mockCompanies: Company[] = [
     requiredSkills: ['Python', 'Data Science'],
     description: 'Specializing in AI-driven enterprise solutions.',
     salaryPackage: '10 LPA'
+  },
+  {
+    id: '3',
+    companyName: 'FinFlow Systems',
+    minCGPA: 8.0,
+    min10thPercentage: 80,
+    min12thPercentage: 80,
+    maxGapYears: 0,
+    allowedBranches: ['Computer Science', 'IT'],
+    maxBacklogs: 0,
+    requiredSkills: ['Java', 'Spring Boot', 'SQL'],
+    description: 'High-frequency trading and financial infrastructure.',
+    salaryPackage: '18 LPA'
   }
 ];
 
@@ -40,7 +53,7 @@ export const mockStudent: Student = {
   twelfthPercentage: 82,
   gapYears: 0,
   skills: ['JavaScript', 'HTML', 'CSS'],
-  internshipExperience: 'Web development intern.',
+  internshipExperience: 'Web development intern at a local startup.',
   role: 'student'
 };
 

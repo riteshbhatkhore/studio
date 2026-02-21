@@ -1,4 +1,3 @@
-
 import { Student, Company, EligibilityResult } from './types';
 
 export function checkEligibility(student: Student, company: Company): EligibilityResult {
