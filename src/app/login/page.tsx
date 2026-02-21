@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from 'react';
@@ -40,7 +39,7 @@ function LoginForm() {
           <div className="bg-primary p-3 rounded-2xl shadow-lg mb-4">
             <GraduationCap className="text-white h-8 w-8" />
           </div>
-          <h1 className="text-3xl font-bold font-headline">SkillUp Placements</h1>
+          <h1 className="text-3xl font-bold font-headline">Eligix</h1>
           <p className="text-muted-foreground">Secure your future with the right path</p>
         </div>
 

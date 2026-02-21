@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -26,7 +25,7 @@ export function DashboardNav() {
             <div className="bg-primary p-1 rounded-lg">
               <GraduationCap className="text-white h-5 w-5" />
             </div>
-            <span className="text-lg font-bold font-headline hidden sm:block">SkillUp</span>
+            <span className="text-lg font-bold font-headline hidden sm:block">Eligix</span>
           </Link>
           
           <div className="flex gap-1">

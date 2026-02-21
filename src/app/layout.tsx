@@ -1,10 +1,9 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'SkillUp Placements | Career & Skill Recommendation',
+  title: 'Eligix | Career & Skill Recommendation',
   description: 'AI-powered placement eligibility and skill recommendation platform for students.',
 };
 

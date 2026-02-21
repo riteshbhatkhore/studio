@@ -1,4 +1,3 @@
-
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { GraduationCap, Rocket, Search, ShieldCheck } from "lucide-react";
@@ -17,7 +16,7 @@ export default function LandingPage() {
             <div className="bg-primary p-1.5 rounded-lg">
               <GraduationCap className="text-white h-6 w-6" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-foreground font-headline">SkillUp Placements</span>
+            <span className="text-xl font-bold tracking-tight text-foreground font-headline">Eligix</span>
           </div>
           <div className="flex gap-4">
             <Button variant="ghost" asChild>
@@ -43,7 +42,7 @@ export default function LandingPage() {
                 Bridge the Gap Between <span className="text-primary">Learning</span> and <span className="text-accent">Placement</span>
               </h1>
               <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
-                SkillUp Placements helps students find eligible job opportunities and provides AI-powered recommendations to bridge skill gaps for their dream companies.
+                Eligix helps students find eligible job opportunities and provides AI-powered recommendations to bridge skill gaps for their dream companies.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <Button size="lg" className="h-12 px-8 text-base" asChild>
@@ -60,7 +59,7 @@ export default function LandingPage() {
                 {heroImg?.imageUrl ? (
                   <Image 
                     src={heroImg.imageUrl} 
-                    alt={heroImg.description || 'SkillUp Placements'} 
+                    alt={heroImg.description || 'Eligix'} 
                     fill
                     className="object-cover"
                     data-ai-hint={heroImg.imageHint}
@@ -114,9 +113,9 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 text-center space-y-4">
           <div className="flex items-center justify-center gap-2">
             <GraduationCap className="text-primary h-5 w-5" />
-            <span className="font-bold font-headline">SkillUp Placements</span>
+            <span className="font-bold font-headline">Eligix</span>
           </div>
-          <p className="text-sm text-muted-foreground">© 2024 SkillUp Placements Platform. Empowering student careers.</p>
+          <p className="text-sm text-muted-foreground">© 2024 Eligix Platform. Empowering student careers.</p>
         </div>
       </footer>
     </div>
