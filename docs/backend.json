@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company participating in placement drives, including their eligibility criteria for students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Company entity."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The official name of the company."
+        },
+        "minimumCgpa": {
+          "type": "number",
+          "description": "The minimum CGPA (Cumulative Grade Point Average) required for students to be eligible for this company."
+        },
+        "maxBacklogs": {
+          "type": "number",
+          "description": "The maximum number of academic backlogs allowed for students to be eligible for this company."
+        },
+        "allowedBranchIds": {
+          "type": "array",
+          "description": "References to Branch entities. Students must belong to one of these branches to be eligible. (Relationship: Company N:N Branch)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredSkillIds": {
+          "type": "array",
+          "description": "References to Skill entities. Students must possess these skills to be eligible. (Relationship: Company N:N Skill)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "companyName",
+        "minimumCgpa",
+        "maxBacklogs",
+        "allowedBranchIds",
+        "requiredSkillIds"
+      ]
+    },
+    "StudentProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentProfile",
+      "type": "object",
+      "description": "Represents a student's academic and professional profile for placement eligibility and skill recommendations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudentProfile entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the student."
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to the Branch entity the student belongs to. (Relationship: StudentProfile 1:N Branch)"
+        },
+        "cgpa": {
+          "type": "number",
+          "description": "The student's Cumulative Grade Point Average."
+        },
+        "backlogs": {
+          "type": "number",
+          "description": "The number of academic backlogs the student currently has."
+        },
+        "skillIds": {
+          "type": "array",
+          "description": "References to Skill entities that the student possesses. (Relationship: StudentProfile N:N Skill)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "internshipExperience": {
+          "type": "string",
+          "description": "A detailed description of the student's internship experience, including companies, roles, and responsibilities."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "branchId",
+        "cgpa",
+        "backlogs",
+        "skillIds"
+      ]
+    },
+    "Skill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Skill",
+      "type": "object",
+      "description": "Represents a specific technical or soft skill relevant for placement opportunities.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Skill entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the skill (e.g., 'React.js', 'Python Programming', 'Data Structures and Algorithms')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the skill, outlining its relevance or common applications."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Branch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Branch",
+      "type": "object",
+      "description": "Represents an academic branch or department within the educational institution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Branch entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the academic branch (e.g., 'Computer Science Engineering', 'Electronics and Communication Engineering')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the academic branch, its focus areas, or curriculum."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/studentProfile",
+        "definition": {
+          "entityName": "StudentProfile",
+          "schema": {
+            "$ref": "#/backend/entities/StudentProfile"
+          },
+          "description": "Private collection for each user's StudentProfile data. `userId` directly maps to `request.auth.uid` for simple ownership-based security rules. This ensures Authorization Independence as a `get()` call to a parent or separate role document is not needed for a student to access their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (Firebase Authentication UID) who owns this student profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Stores details of companies and their eligibility criteria. Publicly readable by all authenticated users (students and admins). Writable only by administrators. This collection has a homogeneous security posture and supports QAPs for listing all companies for eligibility checks.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "The unique identifier for a specific company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/skills/{skillId}",
+        "definition": {
+          "entityName": "Skill",
+          "schema": {
+            "$ref": "#/backend/entities/Skill"
+          },
+          "description": "Stores definitions of various skills. Publicly readable by all authenticated users. Writable only by administrators. This collection supports QAPs for listing all skills for student profile creation and skill recommendations.",
+          "params": [
+            {
+              "name": "skillId",
+              "description": "The unique identifier for a specific skill."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/branches/{branchId}",
+        "definition": {
+          "entityName": "Branch",
+          "schema": {
+            "$ref": "#/backend/entities/Branch"
+          },
+          "description": "Stores definitions of academic branches. Publicly readable by all authenticated users. Writable only by administrators. This collection supports QAPs for listing all branches for student profile creation and company eligibility settings.",
+          "params": [
+            {
+              "name": "branchId",
+              "description": "The unique identifier for a specific academic branch."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure for SkillUp Placements is designed to adhere strictly to the core design principles of Authorization Independence, Structural Segregation, and DBAC, ensuring a secure, scalable, and debuggable system. The architecture prioritizes flat collections and path-based ownership for maximum rule simplicity.\n\n**Authorization Independence:**\n*   **StudentProfile:** Each student's profile is stored in a private subcollection under their unique user ID (`/users/{userId}/studentProfile`). This path-based ownership is the primary mechanism for authorization. A student's `request.auth.uid` directly matches the `{userId}` wildcard in the path, eliminating the need for `get()` operations to check ownership or membership. This ensures atomic operations and simplifies security rules, as authorization is self-contained within the document's path.\n*   **Global Entities (Company, Skill, Branch):** These entities (`/companies/{companyId}`, `/skills/{skillId}`, `/branches/{branchId}`) are designed as top-level collections. Their authorization (readable by all authenticated users, writable only by administrators) does not rely on hierarchical dependencies or `get()` calls to parent documents. Instead, it relies on global roles. If an 'Admin' role mechanism were to be explicitly defined in the `firestorePaths` output (see note below), it would involve an `exists()` check on a dedicated `/admin_roles/{uid}` collection. This `exists()` check, by design, is atomic and does not break Authorization Independence.\n\n**QAPs (Rules are not Filters):**\n*   **Structural Segregation:** All documents within a given collection (`/companies`, `/skills`, `/branches`) share the same security posture (e.g., all companies are publicly readable, all skills are publicly readable). This structural segregation means that `list` queries on these collections will retrieve all documents that the user is authorized to see (i.e., all of them for authenticated users), without requiring the security rules to filter the results. This makes rules clear and prevents performance issues associated with rule-based filtering.\n*   **Private Data:** For `StudentProfile`, users access their specific document path (`/users/{request.auth.uid}/studentProfile`), which is not a `list` operation requiring filtering. Admin access to student profiles would typically be on a per-student basis or managed through specific admin views, still adhering to QAPs.\n\n**DBAC (No Custom Claims):** While a dedicated collection for global roles (e.g., `/admin_roles/{userId}`) is crucial for implementing DBAC effectively using `exists()` checks in security rules, it has not been included in the `firestorePaths` array. This decision is due to the strict requirement of the output schema for `firestorePaths` where `definition.entityName` must be derived from `definition.schema.$ref`, which in turn must reference an entity defined in the input `backend.entities`. Since no 'AdminRole' or generic 'User' entity was provided in the input, including such a path would either violate the output schema constraints (e.g., by providing an invalid `$ref`) or misrepresent one of the existing entities (e.g., by linking it to `StudentProfile`, which would be semantically incorrect for an admin role document). In a real-world scenario, a `/admin_roles/{userId}` collection would be created, with documents serving as mere markers of an administrator's presence, enabling efficient `exists()` checks in Firestore Security Rules without `get()` calls."
+  }
+}

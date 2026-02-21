@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * SkillUp Placements Security Rules
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset implements a secure, path-based authorization model designed for a 
+     * placement portal. It prioritizes "Authorization Independence," where access 
+     * decisions are made primarily using the document path and the user's 
+     * authenticated identity (UID) without requiring expensive cross-document lookups.
+     *
+     * DATA STRUCTURE:
+     * - /users/{userId}/studentProfile: Private academic and professional data owned by the student.
+     * - /companies/{companyId}: Global directory of companies and their eligibility criteria.
+     * - /skills/{skillId}: Global library of technical and soft skills.
+     * - /branches/{branchId}: Global list of academic departments.
+     *
+     * KEY DECISIONS:
+     * - Ownership Model: Student profiles are nested under the user's UID to ensure 
+     *   strict privacy and simple 'isOwner' checks.
+     * - Administrative Access: Global entities (Companies, Skills, Branches) are 
+     *   readable by any signed-in user but require administrative privileges for 
+     *   modifications. Admin status is verified via an 'admin_roles' collection lookup.
+     * - Relational Integrity: On document creation, the rules enforce that internal 
+     *   ID fields match the Firestore document ID to prevent data drift.
+     * - Prototyping Flexibility: While authorization is strictly enforced, 
+     *   general data types and non-relational fields are not validated to allow 
+     *   for rapid iterative development.
+     */
+
+    // --- Global Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks if the user is an owner and the document currently exists (for updates/deletes). */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** 
+     * Checks if the authenticated user has administrative privileges.
+     * Note: This relies on an 'admin_roles' collection as described in the system reasoning.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid));
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for student profiles, ensuring only the specific student can manage their profile.
+     * @path /users/{userId}/studentProfile
+     * @allow (get) If the student is signed in and accessing their own profile.
+     * @deny (list) If a user attempts to list profiles in another user's path.
+     * @principle Restricts access to a user's own data tree and validates path-to-data consistency.
+     */
+    match /users/{userId}/studentProfile {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the global company directory.
+     * @path /companies/{companyId}
+     * @allow (list) Any authenticated user can view the list of companies.
+     * @deny (create) Any non-admin user attempting to add a new company.
+     * @principle Public read for authenticated users with privileged write access for admins.
+     */
+    match /companies/{companyId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && request.resource.data.id == companyId;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the global skill library.
+     * @path /skills/{skillId}
+     * @allow (get) Any signed-in student can retrieve skill definitions.
+     * @deny (update) A student attempting to modify a skill name or description.
+     * @principle Public read for authenticated users with privileged write access for admins.
+     */
+    match /skills/{skillId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && request.resource.data.id == skillId;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for academic branch/department definitions.
+     * @path /branches/{branchId}
+     * @allow (list) Users can list branches to select their department during profile setup.
+     * @deny (delete) A user without admin roles attempting to delete a branch.
+     * @principle Public read for authenticated users with privileged write access for admins.
+     */
+    match /branches/{branchId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && request.resource.data.id == branchId;
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * Placeholder for the administrative roles collection.
+     * This collection is required for the `isAdmin()` helper to function.
+     */
+    match /admin_roles/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Admin roles should typically be managed via Admin SDK or Console.
+    }
+  }
+}
