@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DashboardNav } from '@/components/layout/DashboardNav';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +12,12 @@ import { Building2, CheckCircle2, XCircle, TrendingUp, BookOpen, Briefcase } fro
 import Link from 'next/link';
 
 export default function DashboardPage() {
-  const [student, setStudent] = useState(mockStudent);
+  const [student] = useState(mockStudent);
   const eligibleCompanies = mockCompanies.filter(comp => checkEligibility(student, comp).isEligible);
 
   return (
     <div className="min-h-screen bg-secondary/20">
-      <DashboardNav />
+      <DashboardNav role="student" />
       
       <main className="container mx-auto px-4 py-8 space-y-8">
         {/* Welcome Header */}
